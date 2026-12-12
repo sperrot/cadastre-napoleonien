@@ -53,7 +53,7 @@ Familles de visualiseurs AD identifiées (candidates aux pipelines du repo) : **
 | 10 | Aube | [AD (Arkothèque)](https://www.archives-aube.fr/recherches/documents-numerises/cadastre-cartes-et-plans/cadastre-napoleonien) | JPG (visionneuse) | N2 ⚠️ | À vérifier |  |
 | 11 | Aude | [AD (portail)](https://archivesdepartementales.aude.fr/les-archives-en-ligne) | JPG (visionneuse) | N2 ⚠️ | À vérifier | Cadastre parmi les 3,7 M pages numérisées ; page dédiée à confirmer |
 | 12 | Aveyron | [AD (Ligeo)](https://archives.aveyron.fr/archive/recherche/cadastre/n:23) | JPG (visionneuse) | N2 ⚠️ | À vérifier |  |
-| 13 | Bouches-du-Rhône | [AD (Ligeo)](https://www.archives13.fr/archive/recherche/cadastre/n:36) | JPG (visionneuse) | N2 ⚠️ | À vérifier |  |
+| 13 | Bouches-du-Rhône | [AD (Ligeo)](https://www.archives13.fr/archive/recherche/cadastre/n:36) | JPG (visionneuse), IIIF | N2 ⚠️ | À vérifier |  |
 | 14 | Calvados | [FranceArchives + AD (Mnesys)](https://archives.calvados.fr/search/form/dfc4e27b-4f7e-431e-b413-655e793be3b7) | ARK (sans IIIF) | N2 ✅ | Réutilisation OK (CGU AD14) | Moissonnable FA mais pas de manifeste IIIF (visionneuse ARK) ; harvester repo à adapter |
 | 15 | Cantal | [AD (portail)](https://archives.cantal.fr/rechercher/cadastre-et-archives-foncieres) | JPG (visionneuse) | N2 ⚠️ | À vérifier |  |
 | 16 | Charente | [AD La Source (Ligeo)](https://lasource.archives.lacharente.fr/archive/fonds/FRAD016-IR-3P_Plans/) | IIIF | N4 ✅ | Licence Ouverte (Etalab 2.0) | Fonds 3 P moissonné intégralement : **6 727 documents sur 332 communes actuelles** (413 communes d'Ancien Régime), manifeste IIIF par planche validé dans Allmaps (2026-07-22) |
