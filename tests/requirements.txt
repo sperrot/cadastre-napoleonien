@@ -1,0 +1,7 @@
+numpy
+opencv-python-headless
+pyproj
+rdflib
+requests
+scikit-image
+shapely
