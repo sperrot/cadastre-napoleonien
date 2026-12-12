@@ -150,3 +150,25 @@ riveraine (approximatif pour les communes qui bordent un long tronçon).
 >
 > Je vous prie d'agréer, Madame, Monsieur, l'expression de mes salutations
 > distinguées.
+
+## Carte de la rivière — tronçon Crest → Rhône (2026-11-23)
+
+[`georef_auto/drome_troncon.py`](../../georef_auto/drome_troncon.py) : même calage que le Doubs et
+le Jura (contour Parcellaire Express posé sur les traits du TA), images AD26 téléchargées en
+direct et **gardées en local** (non versionnées, pas de worker), puis redressement en Lambert-93
+et mosaïque.
+
+- Fonds numérisé à **≈ 200 dpi** (Allex au 1/20 000 → 2,5 m/px) ; TA au 1/10 000 ou 1/20 000.
+- **8/8 TA posés, de 1809 à 1812** : Crest, Divajeu, Chabrillan (s.d.), Eurre, Allex, Grane et Loriol
+  calés (écart 0,16–0,42) ; Livron « à vérifier » (écart 0,03) mais pose juste à l'œil : seul le
+  bord ouest diffère, le Rhône s'est déplacé depuis 1809 (`--valides 26165`).
+- Sorties : `sortie_drome/lot_26.csv` (poses), `mosaique_l93.tif` (2 m/px, EPSG:2154, à ouvrir
+  dans QGIS), `carte/index.html` (Leaflet, tracé actuel de la Drôme en superposition ; à servir en
+  local, p. ex. `python -m http.server -d georef_auto/sortie_drome/carte`).
+- Précision : pré-calage de TA, ≈ 20–50 m. Pour le lit de la rivière à l'échelle de la parcelle,
+  il faudra caler les feuilles de section riveraines (1/2 500), pas couvertes par la méthode.
+
+```bash
+python georef_auto/drome_troncon.py --dpi 200          # calage + mosaïque
+python georef_auto/drome_troncon.py --mosaique         # mosaïque seule (poses du CSV)
+```
