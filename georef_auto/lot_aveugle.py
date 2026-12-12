@@ -40,6 +40,11 @@ WORKER = "https://iiif-allmaps.sperrot.workers.dev/static-iiif/"
 warnings.filterwarnings("ignore", category=UserWarning)
 
 
+def service_iiif(url):
+    """Service IIIF d'une image : serveur du portail s'il en est un (Ain), sinon worker JPEG -> IIIF."""
+    return url if "/iiif/" in url else WORKER + quote(url, safe="")
+
+
 def _norm(s):
     s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9]+", " ", s.replace("saint", "st").replace("sainte", "ste")).strip()
@@ -47,6 +52,8 @@ def _norm(s):
 
 def catalogue(dept, contours):
     """Liste de dict(insee, commune, cote, image_url) des TA du département."""
+    if dept == "01":
+        return catalogue_01()
     feats = contours._communes_dep(dept, next(n for c, n, _ in contours._departements() if c == dept))
     noms = {}
     for f in feats:
@@ -75,6 +82,20 @@ def catalogue(dept, contours):
             vus.add(d["insee"])
             uniq.append(d)
     return uniq
+
+
+def catalogue_01():
+    """TA de l'Ain (catalogue_ain.csv) : tableaux communaux, sans les TA de section ni les
+    procès-verbaux de délimitation. Une commune peut en avoir plusieurs (atlas refaits)."""
+    out, vus = [], set()
+    for r in csv.DictReader(open(HERE / "catalogue_ain.csv", encoding="utf-8")):
+        t = r["titre"].lower()
+        if not r["service"] or r["service"] in vus or "section" in t or not re.search(r"tableau (d'assemblage|général)", t):
+            continue
+        vus.add(r["service"])
+        out.append(dict(insee=r["insee"], commune=r["commune"], cote=r["cote"], image_url=r["service"],
+                        largeur_px=int(r["largeur_px"]), manifeste=r["manifeste"], canvas=r["canvas"]))
+    return out
 
 
 def _noms_du_titre(commune, titre):
@@ -178,7 +199,7 @@ def apercu(img, M_px_l93, rings, statut, texte, chemin, largeur=1400):
 
 
 COLS = ["dept", "insee", "commune", "cote", "statut", "contraste", "ecart_2e", "couverture", "angle_deg",
-        "m_par_px_plein", "echelle_deduite", "echelles", "largeur_px", "duree_s", "pose_plein_l93", "image_url", "apercu"]
+        "m_par_px_plein", "echelle_deduite", "echelles", "largeur_px", "duree_s", "pose_plein_l93", "image_url", "apercu", "manifeste", "canvas"]
 
 
 def code_contour(insee, ancienne=True):
@@ -203,13 +224,17 @@ def traiter_un(d, args, out):
     try:
         # TA sans INSEE : deux TA peuvent couvrir les mêmes communes (Essavilly, Froidefontaine -> 39331)
         ident = f"{args.dept}_{d['insee']}" + (f"_{d['cote']}" if args.sans_insee else "")
-        m = dict(id=ident, service=WORKER + quote(d["image_url"], safe=""))
+        if args.dept == "01":                # plusieurs TA par commune : l'ark du manifeste
+            ident += "_" + d["manifeste"].split("/")[-2]
+        m = dict(id=ident, service=service_iiif(d["image_url"]))
         path, w = fetch_image(m, 2000, out / "images")
         img = cv2.imdecode(np.fromfile(str(path), dtype=np.uint8), cv2.IMREAD_COLOR)
         rings = src.contour(code_contour(d["insee"], not args.contour_actuel))
         # échelles candidates en m/px de l'image 2000 px : la pleine résolution est inconnue
         # ici (pas de manifeste lu) -> on la lit dans info.json
-        full_w = largeur_pleine(m["service"]) or w
+        full_w = d.get("largeur_px") or largeur_pleine(m["service"])
+        if not full_w:                       # sans la vraie largeur, échelle et pose seraient fausses
+            raise RuntimeError("info.json illisible")
         k = full_w / w
         ech = [dd * 0.0254 / args.dpi * j * k for dd in denoms for j in (0.97, 1.0, 1.03)]
         r = recaler_image(img, rings, ech, **reglages(args))
@@ -242,6 +267,11 @@ def traiter_un(d, args, out):
     return row
 
 
+def cle(d):
+    """Identité d'un TA : une commune de l'Ain peut en avoir plusieurs."""
+    return (d["insee"], d["image_url"]) if d.get("manifeste") else d["insee"]
+
+
 def traiter(args):
     out = Path(args.out)
     (out / "apercus").mkdir(parents=True, exist_ok=True)
@@ -259,15 +289,19 @@ def traiter(args):
     fichier = out / f"lot_{args.dept}{'_sans_insee' if args.sans_insee else ''}.csv"
     deja = {}
     if fichier.exists():
-        deja = {r["insee"]: r for r in csv.DictReader(open(fichier, encoding="utf-8"))}
-    a_faire = [d for d in choix if not (d["insee"] in deja and deja[d["insee"]].get("statut"))]
+        deja = {cle(r): r for r in csv.DictReader(open(fichier, encoding="utf-8"))}
+    a_faire = [d for d in choix if not (cle(d) in deja and deja[cle(d)].get("statut")
+                                          and not deja[cle(d)]["statut"].startswith("erreur"))]
     if args.jobs > 1:
         from concurrent.futures import ProcessPoolExecutor
         with ProcessPoolExecutor(args.jobs) as ex:
-            faits = dict(zip([d["insee"] for d in a_faire], ex.map(traiter_un, a_faire, [args] * len(a_faire), [out] * len(a_faire))))
+            faits = dict(zip([cle(d) for d in a_faire], ex.map(traiter_un, a_faire, [args] * len(a_faire), [out] * len(a_faire))))
     else:
-        faits = {d["insee"]: traiter_un(d, args, out) for d in a_faire}
-    rows = [faits.get(d["insee"]) or deja[d["insee"]] for d in choix]
+        faits = {cle(d): traiter_un(d, args, out) for d in a_faire}
+    if args.dept == "01":                    # on complète le CSV : le lot de test reste dans le lot complet
+        rows = list({**deja, **faits}.values())
+    else:
+        rows = [faits.get(cle(d)) or deja[cle(d)] for d in choix]
     with open(fichier, "w", newline="", encoding="utf-8") as f:
         wr = csv.DictWriter(f, COLS, extrasaction="ignore")
         wr.writeheader()
@@ -366,7 +400,7 @@ maj();
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--dept", choices=["25", "39"])
+    ap.add_argument("--dept", choices=["01", "25", "39"])
     ap.add_argument("--n", type=int, default=30)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--dpi", type=float, default=300)
