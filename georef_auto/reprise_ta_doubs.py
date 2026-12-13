@@ -9,6 +9,7 @@ Par rapport à trouver_ta_doubs.py :
 
     python reprise_ta_doubs.py --workers 8            # tout le reliquat (reprise possible)
     python reprise_ta_doubs.py --cotes 3P125,3P10
+    python reprise_ta_doubs.py --echelles 2500,5000   # « à vérifier » : grandes échelles seules
 
 Sortie : sortie_ta_doubs/reprise.csv (mêmes colonnes que ta_doubs.csv + « contour ») et
 sortie_ta_doubs/reprise/apercus/.
@@ -112,6 +113,14 @@ def chercher(d, rings):
 _src = None
 
 
+def reglages(denoms):
+    """Réglages de chaque processus : fils OpenCV et échelles candidates (--echelles)."""
+    global DENOMS
+    cv2.setNumThreads(2)
+    if denoms:
+        DENOMS = denoms
+
+
 def traiter(d):
     global _src
     if _src is None:
@@ -151,6 +160,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--cotes", default="")
     ap.add_argument("--workers", type=int, default=1)
+    ap.add_argument("--echelles", default="", help="ex. 2500,5000 : reprend les « à vérifier » avec ces seules "
+                    "échelles (un petit contour au 1/20 000 se pose partout et masque la bonne pose) ; "
+                    "une ligne n'est remplacée que si la nouvelle pose est calée ou probable")
     args = ap.parse_args()
     (OUT / "reprise/apercus").mkdir(parents=True, exist_ok=True)
     ref = Contours("france-geojson", HERE / "sortie_contour/cache_contours")
@@ -162,19 +174,24 @@ def main():
     rows = {r["cote"]: r for r in csv.DictReader(open(fichier, encoding="utf-8"))} if fichier.exists() else {}
     a_faire = []
     for c in reste:
-        if c in rows and not rows[c]["statut"].startswith("erreur") and not args.cotes:
+        if args.echelles and rows.get(c, {}).get("statut") != "à vérifier":
+            continue
+        if c in rows and not rows[c]["statut"].startswith("erreur") and not args.cotes and not args.echelles:
             continue
         d = toutes[c]
         if not d["insee"]:
             d["insee"], d["commune"] = code_ancien(c, d["titre"], index) or (None, None)
         a_faire.append(d)
     print(len(a_faire), "cotes à reprendre ; sans INSEE :", [d["titre"] for d in a_faire if not d["insee"]], flush=True)
+    denoms = [int(e) for e in args.echelles.split(",")] if args.echelles else None
     if args.workers > 1:
-        flux = Pool(args.workers, initializer=cv2.setNumThreads, initargs=(2,)).imap_unordered(traiter, a_faire)
+        flux = Pool(args.workers, initializer=reglages, initargs=(denoms,)).imap_unordered(traiter, a_faire)
     else:
+        reglages(denoms)
         flux = map(traiter, a_faire)
     for row in flux:
-        rows[row["cote"]] = row
+        if not args.echelles or row["statut"] in ("calé", "probable"):
+            rows[row["cote"]] = row
         print({k: row.get(k) for k in ("cote", "commune", "contour", "page_ta", "statut", "ecart_2e", "essais", "duree_s")}, flush=True)
         with open(fichier, "w", newline="", encoding="utf-8") as f:
             wr = csv.DictWriter(f, COLS + ["contour"], extrasaction="ignore")

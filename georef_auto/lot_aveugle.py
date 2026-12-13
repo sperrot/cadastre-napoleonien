@@ -292,20 +292,33 @@ def traiter(args):
         deja = {cle(r): r for r in csv.DictReader(open(fichier, encoding="utf-8"))}
     a_faire = [d for d in choix if not (cle(d) in deja and deja[cle(d)].get("statut")
                                           and not deja[cle(d)]["statut"].startswith("erreur"))]
+    faits = {}
+
+    def lignes():
+        if args.dept == "01":                # on complète le CSV : le lot de test reste dans le lot complet
+            return list({**deja, **faits}.values())
+        return [x for x in (faits.get(cle(d)) or deja.get(cle(d)) for d in choix) if x]
+
+    def noter(d, row):
+        """CSV réécrit à chaque plan : un lot de plusieurs heures se reprend après une coupure."""
+        faits[cle(d)] = row
+        tmp = fichier.with_suffix(".tmp")
+        with open(tmp, "w", newline="", encoding="utf-8") as f:
+            wr = csv.DictWriter(f, COLS, extrasaction="ignore")
+            wr.writeheader()
+            wr.writerows(lignes())
+        tmp.replace(fichier)
+
     if args.jobs > 1:
-        from concurrent.futures import ProcessPoolExecutor
-        with ProcessPoolExecutor(args.jobs) as ex:
-            faits = dict(zip([cle(d) for d in a_faire], ex.map(traiter_un, a_faire, [args] * len(a_faire), [out] * len(a_faire))))
+        from concurrent.futures import ProcessPoolExecutor, as_completed
+        with ProcessPoolExecutor(args.jobs, initializer=cv2.setNumThreads, initargs=(2,)) as ex:
+            futurs = {ex.submit(traiter_un, d, args, out): d for d in a_faire}
+            for f_ in as_completed(futurs):
+                noter(futurs[f_], f_.result())
     else:
-        faits = {cle(d): traiter_un(d, args, out) for d in a_faire}
-    if args.dept == "01":                    # on complète le CSV : le lot de test reste dans le lot complet
-        rows = list({**deja, **faits}.values())
-    else:
-        rows = [faits.get(cle(d)) or deja[cle(d)] for d in choix]
-    with open(fichier, "w", newline="", encoding="utf-8") as f:
-        wr = csv.DictWriter(f, COLS, extrasaction="ignore")
-        wr.writeheader()
-        wr.writerows(rows)
+        for d in a_faire:
+            noter(d, traiter_un(d, args, out))
+    rows = lignes()
     for s in ("calé", "probable", "à vérifier"):
         print(f"{s:>10} : {sum(r.get('statut') == s for r in rows)}/{len(rows)}")
 
