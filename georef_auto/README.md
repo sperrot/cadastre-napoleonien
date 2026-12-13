@@ -446,3 +446,43 @@ plan calé entre-temps à la main dans Allmaps. Le compteur « % géoréférenc�
 python annotations_auto.py --lots lot_aveugle_39_v3.csv,lot_aveugle_39_sans_insee.csv \
     --verdict validation_lot_v3.csv --fusion
 ```
+
+## Doubs : reprise des TA restants
+
+Deux passes sur les cotes restantes ([`reprise_ta_doubs.py`](reprise_ta_doubs.py), résultat dans
+[`ta_doubs_reprise.csv`](ta_doubs_reprise.csv), verdicts dans
+[`validation_doubs_reprise.csv`](validation_doubs_reprise.csv)) : 128 calés, 14 probables,
+27 « à vérifier » dont 2 acceptés à l'œil. **144 TA ajoutés, 609 au total** dans `ta_auto_doubs.json`.
+Restent 25 plans sans pose fiable et 5 communes non identifiées
+(voir [`to_do/INSEE_a_reconcilier.md`](../to_do/INSEE_a_reconcilier.md)).
+
+## Ain : lot complet (545 TA)
+
+Images IIIF des AD01 lues en direct, 200 dpi, une partie à 250 dpi (échelle apparente 1/8 000 pour
+un plan au 1/10 000). Résultat : [`lot_aveugle_01.csv`](lot_aveugle_01.csv), verdicts :
+[`validation_lot_01.csv`](validation_lot_01.csv).
+
+| étape | calés ou probables | justes à l'œil |
+|---|---|---|
+| lot, toutes échelles (1/4 000 à 1/20 000) | 500 / 545 | 500 / 500 |
+| « à vérifier » du lot, justes malgré un score bas | | 10 (dont 3 calés à la reprise) |
+| reprise des échecs au 1/4 000 et 1/5 000 | 5 | 3 (déjà justes) ; Montmerle et Flaxieu faux |
+| reprise des échecs au 1/8 000 et 1/10 000 | 7 | 7, plus 3 « à vérifier » |
+
+**520 TA dans `web/annotations/ta_auto_ain.json`.** Masque trop grand pour Mionnay et Maillat
+(un des deux TA). Quand une commune a été amputée depuis, le masque ne montre que la partie actuelle.
+
+- **Essayer les échelles séparément.** Un petit contour au 1/20 000 se pose à peu près partout
+  et masque la bonne pose au 1/10 000 : rejoués à 8 000 et 10 000 seulement, 10 échecs sont devenus justes (dont 3 grâce au contour corrigé, ci-dessous).
+- **Une reprise se contrôle à l'œil** : 2 de ses 5 poses au 1/4 000–1/5 000 étaient « probables » et fausses.
+- **Commune absorbée sans trace au cadastre** : le contour de l'héritière n'a donné aucune pose juste (0 / 9).
+- **Rattachement INSEE faux dans le catalogue** : Garnerans était à Bâgé-la-Ville, Craz à
+  Injoux-Génissiat, Vieu à Valromey-sur-Séran. Corrigé dans le lot, les trois se calent.
+
+```bash
+python lot_aveugle.py --dept 01 --n 1000 --dpi 200 --denominateurs 4000,5000,8000,10000,16000,20000 --jobs 6 --out sortie_lot_01
+python rattrapage_lot.py --dept 01 --lot sortie_lot_01/lot_01.csv --dpi 200 --denominateurs 8000,10000
+python planche_controle.py sortie_lot_01/lot_01.csv --statut "calé,probable" --colonnes 5 --lignes 4
+python annotations_auto.py --lots lot_aveugle_01.csv --verdict validation_lot_01.csv \
+    --sortie ../web/annotations/ta_auto_ain.json --fusion
+```

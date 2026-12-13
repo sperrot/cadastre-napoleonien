@@ -75,4 +75,5 @@ python -m unittest discover -s tests -v
   zoom fort. Département Seine Saint Denis disponible (Rechercher Sevran,  Aulnay , Drancy, Villepinte ...)
 - **V1** Workflow de validation, couverture multi-départements, exports.
 - Géoréférencement automatique : contour communal du cadastre actuel posé sur les
-  traits du tableau d'assemblage (MaRE non retenu) → [`georef_auto/`](georef_auto/README.md).
+  traits du tableau d'assemblage (MaRE non retenu) : Jura 135, Doubs 609, Ain 520
+  tableaux → [`georef_auto/`](georef_auto/README.md).

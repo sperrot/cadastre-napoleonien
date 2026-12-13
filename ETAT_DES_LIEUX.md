@@ -41,7 +41,7 @@ Familles de visualiseurs AD identifiées (candidates aux pipelines du repo) : **
 
 | N° | Département | Source (lien) | Formats dispo | État | Licence | Commentaire |
 |---|---|---|---|---|---|---|
-| 01 | Ain | [FranceArchives + AD (Ligeo)](https://www.archives.ain.fr/n/archives-cadastrales/n:397) | ARK, IIIF | N4 ✅ | Réutilisation OK (CGU AD01) | Cadastre complet 463 communes (findingaid FA) ; manifeste IIIF direct dans Allmaps confirmé ; **moissonné : 9 173 documents sur 391 communes actuelles** (2026-07-22) |
+| 01 | Ain | [FranceArchives + AD (Ligeo)](https://www.archives.ain.fr/n/archives-cadastrales/n:397) | ARK, IIIF | N4 ✅ | Réutilisation OK (CGU AD01) | Cadastre complet 463 communes (findingaid FA) ; manifeste IIIF direct dans Allmaps confirmé ; **moissonné : 9 173 documents sur 391 communes actuelles** (2026-07-22) ; 520 tableaux d'assemblage sur 545 calés automatiquement (2026-12-13) |
 | 02 | Aisne | [AD (Ligeo)](https://archives.aisne.fr/archive/recherche/cadastres/n:12) | IIIF | N4 ✅ | Licence Ouverte (Etalab 2.0) | Moissonné intégralement : **4 427 documents sur 628 communes** (2026-07-22). Manifeste IIIF par planche, Image API 3.0 **tuilée** ; inventaire HTML sous Anubis, arks collectés au navigateur. Le fonds mêle 3 P et E-Dépôt (1 G) ; lacunaire sur l'arrondissement de Château-Thierry |
 | 03 | Allier | [AD (Arkothèque)](https://archives.allier.fr/archives-en-ligne/cartes-plans-documents-figures/cadastre-napoleonien) | JPG (visionneuse) | N2 ⚠️ | À vérifier |  |
 | 04 | Alpes-de-Haute-Provence | [AD (portail)](https://www.archives04.fr/s/15/cadastre/) | JPG (visionneuse) | N2 ⚠️ | À vérifier |  |

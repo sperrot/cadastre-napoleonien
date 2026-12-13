@@ -1,5 +1,5 @@
 code,departement,niveau,verifie,source_type,source_url,formats,licence,licence_cat,commentaire
-01,Ain,N4,oui,FranceArchives + AD (Ligeo),https://www.archives.ain.fr/n/archives-cadastrales/n:397,"ARK, IIIF",Réutilisation OK (CGU AD01),cgu,Cadastre complet 463 communes (findingaid FA) ; manifeste IIIF direct dans Allmaps confirmé ; moissonné : 9 173 documents sur 391 communes actuelles (2026-07-22)
+01,Ain,N4,oui,FranceArchives + AD (Ligeo),https://www.archives.ain.fr/n/archives-cadastrales/n:397,"ARK, IIIF",Réutilisation OK (CGU AD01),cgu,Cadastre complet 463 communes (findingaid FA) ; manifeste IIIF direct dans Allmaps confirmé ; moissonné : 9 173 documents sur 391 communes actuelles (2026-07-22) ; 520 tableaux d'assemblage sur 545 calés automatiquement (2026-12-13)
 02,Aisne,N4,oui,AD (Ligeo),https://archives.aisne.fr/archive/recherche/cadastres/n:12,IIIF,Licence Ouverte (Etalab 2.0),ouverte,Moissonné intégralement : 4 427 documents sur 628 communes (2026-07-22) ; manifeste IIIF par planche, Image API 3.0 tuilée ; fonds 3 P + E-Dépôt, lacunaire sur Château-Thierry
 03,Allier,N2,non,AD (Arkothèque),https://archives.allier.fr/archives-en-ligne/cartes-plans-documents-figures/cadastre-napoleonien,JPG (visionneuse),À vérifier,inconnue,
 04,Alpes-de-Haute-Provence,N2,non,AD (portail),https://www.archives04.fr/s/15/cadastre/,JPG (visionneuse),À vérifier,inconnue,
