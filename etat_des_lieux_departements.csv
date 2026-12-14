@@ -1,5 +1,5 @@
 code,departement,niveau,verifie,source_type,source_url,formats,licence,licence_cat,commentaire
-01,Ain,N4,oui,FranceArchives + AD (Ligeo),https://www.archives.ain.fr/n/archives-cadastrales/n:397,"ARK, IIIF",Réutilisation OK (CGU AD01),cgu,Cadastre complet 463 communes (findingaid FA) ; manifeste IIIF direct dans Allmaps confirmé ; moissonné : 9 173 documents sur 391 communes actuelles (2026-07-22)
+01,Ain,N4,oui,FranceArchives + AD (Ligeo),https://www.archives.ain.fr/n/archives-cadastrales/n:397,"ARK, IIIF",Réutilisation OK (CGU AD01),cgu,Cadastre complet 463 communes (findingaid FA) ; manifeste IIIF direct dans Allmaps confirmé ; moissonné : 9 173 documents sur 391 communes actuelles (2026-07-22) ; 520 tableaux d'assemblage sur 545 calés automatiquement (2026-12-13)
 02,Aisne,N4,oui,AD (Ligeo),https://archives.aisne.fr/archive/recherche/cadastres/n:12,IIIF,Licence Ouverte (Etalab 2.0),ouverte,Moissonné intégralement : 4 427 documents sur 628 communes (2026-07-22) ; manifeste IIIF par planche, Image API 3.0 tuilée ; fonds 3 P + E-Dépôt, lacunaire sur Château-Thierry
 03,Allier,N2,non,AD (Arkothèque),https://archives.allier.fr/archives-en-ligne/cartes-plans-documents-figures/cadastre-napoleonien,JPG (visionneuse),À vérifier,inconnue,
 04,Alpes-de-Haute-Provence,N2,non,AD (portail),https://www.archives04.fr/s/15/cadastre/,JPG (visionneuse),À vérifier,inconnue,
@@ -11,7 +11,7 @@ code,departement,niveau,verifie,source_type,source_url,formats,licence,licence_c
 10,Aube,N2,non,AD (Arkothèque),https://www.archives-aube.fr/recherches/documents-numerises/cadastre-cartes-et-plans/cadastre-napoleonien,JPG (visionneuse),À vérifier,inconnue,
 11,Aude,N2,non,AD (portail),https://archivesdepartementales.aude.fr/les-archives-en-ligne,JPG (visionneuse),À vérifier,inconnue,"Cadastre parmi les 3,7 M pages numérisées ; page dédiée à confirmer"
 12,Aveyron,N2,non,AD (Ligeo),https://archives.aveyron.fr/archive/recherche/cadastre/n:23,JPG (visionneuse),À vérifier,inconnue,
-13,Bouches-du-Rhône,N2,non,AD (Ligeo),https://www.archives13.fr/archive/recherche/cadastre/n:36,JPG (visionneuse),À vérifier,inconnue,
+13,Bouches-du-Rhône,N2,non,AD (Ligeo),https://www.archives13.fr/archive/recherche/cadastre/n:36,"JPG (visionneuse), IIIF",À vérifier,inconnue,
 14,Calvados,N2,oui,FranceArchives + AD (Mnesys),https://archives.calvados.fr/search/form/dfc4e27b-4f7e-431e-b413-655e793be3b7,ARK (sans IIIF),Réutilisation OK (CGU AD14),cgu,Moissonnable FA mais pas de manifeste IIIF (visionneuse ARK) ; harvester repo à adapter
 15,Cantal,N2,non,AD (portail),https://archives.cantal.fr/rechercher/cadastre-et-archives-foncieres,JPG (visionneuse),À vérifier,inconnue,
 16,Charente,N4,oui,AD La Source (Ligeo),https://lasource.archives.lacharente.fr/archive/fonds/FRAD016-IR-3P_Plans/,IIIF,Licence Ouverte (Etalab 2.0),ouverte,Fonds 3 P moissonné intégralement : 6 727 documents sur 332 communes actuelles (413 communes d'Ancien Régime) ; manifeste IIIF par planche validé dans Allmaps (2026-07-22)
@@ -23,7 +23,7 @@ code,departement,niveau,verifie,source_type,source_url,formats,licence,licence_c
 23,Creuse,N2,non,AD (Arkothèque),https://archives.creuse.fr/rechercher/archives-numerisees/cadastre-napoleonien,JPG (visionneuse),À vérifier,inconnue,
 24,Dordogne,N2,non,AD (Arkothèque),https://archives.dordogne.fr/archives-numerisees/cadastre-napoleonien,JPG (visionneuse),À vérifier,inconnue,
 25,Doubs,N3,oui,data.gouv + AD (Mnesys),https://www.data.gouv.fr/datasets/planches-du-cadastre-napoleonien,"JPG téléchargeable, CSV/JSON, IIIF (worker repo)",ODbL,ouverte,~5 700 planches JPEG en open data ; 633 feuilles seedées (worker JPEG→IIIF) ; visionneuse Mnesys sans manifeste accessible
-26,Drôme,N2,non,AD (Mnesys),https://archives.ladrome.fr/search/form/47e6db60-8648-42ca-8415-539025d51807,ARK (visionneuse),À vérifier,inconnue,
+26,Drôme,N2,oui,AD (Mnesys),https://archives.ladrome.fr/search/form/47e6db60-8648-42ca-8415-539025d51807,ARK (visionneuse),Réutilisation non commerciale avec mention (CGU AD26) ; commerciale sous licence avec redevance,cgu,"Plans de chaque commune en ligne jusqu'en 2002 (sauf Romans-sur-Isère) ; même API Mnesys que le Jura ; CGU : pas d'extraction substantielle sans accord écrit → connecteur ciblé sur le corridor de la rivière Drôme (38 communes, harvest_drome.py) ; overlay soumis à accord écrit"
 27,Eure,N2,non,AD (portail),https://archives.eure.fr/search?preset=106&view=list,JPG (visionneuse),À vérifier,inconnue,
 28,Eure-et-Loir,N2,non,AD (Arkothèque),https://archives28.fr/archives-et-inventaires-en-ligne/fonds-iconographiques/plans-du-cadastre-napoleonien-3-p,JPG (visionneuse),À vérifier,inconnue,
 29,Finistère,N5,oui,Open data Région Bretagne + AD,https://archives.finistere.fr/espace-de-recherche-dans-le-cadastre,"SHP, WMS, WFS + JPG",Licence Ouverte 2.0,ouverte,Contours vectorisés (région) ; espace cadastre AD ; Brest métropole diffuse aussi un WMS

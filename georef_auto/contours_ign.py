@@ -17,6 +17,7 @@ intérieures comprises).
 """
 import json
 import re
+import time
 import unicodedata
 from pathlib import Path
 
@@ -53,11 +54,19 @@ def _get_json(url, cache, params=None):
     import requests
     if cache.exists():
         return json.loads(cache.read_text(encoding="utf-8"))
-    r = requests.get(url, params=params, headers=UA, timeout=120)
-    r.raise_for_status()
+    for essai in range(5):                   # le WFS de l'IGN expire par moments
+        try:
+            r = requests.get(url, params=params, headers=UA, timeout=60)
+            r.raise_for_status()
+            gj = r.json()
+            break
+        except (requests.RequestException, ValueError):
+            if essai == 4:
+                raise
+            time.sleep(5 * 2 ** essai)
     cache.parent.mkdir(parents=True, exist_ok=True)
     cache.write_text(r.text, encoding="utf-8")
-    return r.json()
+    return gj
 
 
 def _slug(code, nom):

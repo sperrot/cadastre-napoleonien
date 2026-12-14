@@ -29,7 +29,7 @@ from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
 
 from contours_ign import Contours
-from lot_aveugle import WORKER, code_contour, largeur_pleine
+from lot_aveugle import code_contour, service_iiif
 
 HERE = Path(__file__).resolve().parent
 MANIFESTE = "https://iiif-allmaps.sperrot.workers.dev/static-manifest?u="
@@ -88,9 +88,12 @@ def annotation(r, rings, taille):
     g = np.array([[x, y] for y in np.linspace(lo[1], hi[1], 3) for x in np.linspace(lo[0], hi[0], 3)])
     xy = (np.c_[g, np.ones(len(g))] @ M.T)[:, :2]
     lon, lat = to_wgs.transform(xy[:, 0], xy[:, 1])
-    service = WORKER + quote(r["image_url"], safe="")
-    man = MANIFESTE + quote(r["image_url"], safe="")
-    ident = f"{r['dept']}_{r['insee']}_{r['cote']}".replace("+", "-")
+    service = service_iiif(r["image_url"])
+    man = r.get("manifeste") or MANIFESTE + quote(r["image_url"], safe="")
+    canvas = r.get("canvas") or man + "/canvas/1"
+    ident = f"{r['dept']}_{r['insee']}_{r['cote']}".replace("+", "-").replace(" ", "")
+    if r.get("manifeste"):                   # plusieurs TA peuvent partager commune et cote
+        ident += "_" + r["manifeste"].split("/")[-2]
     svg = " ".join(f"{int(round(x))},{int(round(y))}" for x, y in pts)
     return {
         "id": ID_BASE + ident,
@@ -100,7 +103,7 @@ def annotation(r, rings, taille):
         "target": {
             "type": "SpecificResource",
             "source": {"id": service, "type": "ImageService2", "width": W, "height": H,
-                       "partOf": [{"id": man + "/canvas/1", "type": "Canvas",
+                       "partOf": [{"id": canvas, "type": "Canvas",
                                    "label": {"none": [r["commune"]]},
                                    "partOf": [{"id": man, "type": "Manifest", "label": {"none": [r["commune"]]}}]}]},
             "selector": {"type": "SvgSelector", "value": f'<svg width="{W}" height="{H}"><polygon points="{svg}" /></svg>'},
@@ -148,15 +151,15 @@ def main():
     items, ecartes, trop_grand, vus = [], [], [], set()
     for f in args.lots.split(","):
         for r in csv.DictReader(open(HERE / f.strip(), encoding="utf-8")):
-            cle = (r["insee"], r["cote"])
+            cle = (r["insee"], r["cote"]) + ((r["image_url"],) if r.get("manifeste") else ())
             if not r.get("pose_plein_l93") or cle in vus:
                 continue
             vus.add(cle)
-            v = verdict.get(cle, "")
+            v = verdict.get(cle[:2], "")
             if r["statut"] not in ("calé", "probable") and v not in ("ok", "approx"):
                 ecartes.append(f"{r['commune']} ({r['statut']}, {v or 'sans verdict'})")
                 continue
-            service = WORKER + quote(r["image_url"], safe="")
+            service = service_iiif(r["image_url"])
             try:
                 taille = taille_image(service, cache, cache_f)
                 rings = src.contour(code_contour(r["insee"]))

@@ -185,3 +185,13 @@ dont **seul le Tableau d'assemblage** a capté le nom.
 
 > Le correctif #3 (propagation commune) doit être appliqué **avant** de relancer :
 > il réduit mécaniquement le volume à réconcilier sur tous les départements.
+
+---
+
+## Tableaux d'assemblage sans calage automatique (2026-12-13)
+
+- **Doubs, commune non identifiée (5)** : Cour-lès-Baume (3P174), Le Châtelet (3P639),
+  Chaudron-et-Vézenay (3P640), Lucelans (3P641), Granges-de-Liège (3P642). Pour les cotes 3P1 à 3P632,
+  le numéro suit l'ordre INSEE (n ≈ code − 25000 + 1).
+- **Doubs, sans pose fiable (25)** : Champvans-les-Baume (3P119), Châtillon-sous-Maîche (3P136), Chaux-lès-Châtillon (3P139), Amagney (3P14), Droitfontaine (3P208), Le Friolais (3P262), Hyèvre-Magny (3P314), Laissey (3P324), Malbuisson (3P362), Mouillevillers (3P413), Malans (3P360), Neuvier (3P424), Présentevillers (3P470), Blarians (3P66), Villars-sous-Dampjoux (3P618), Thoraise (3P562), Vercel (3P602), Villedieu (3P620), Bois-la-Ville (3P69), Le Boulois (3P82), Boismurie (3P70), Blussangeaux (3P67), Braillans (3P87), Villers-Chief (3P625), Bonnétage (3P75).
+- **Ain (25)** : liste et 3 rattachements à corriger dans [`ain/NOTES.md`](ain/NOTES.md).

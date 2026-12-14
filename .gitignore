@@ -46,3 +46,15 @@ georef_auto/sortie_chanfrein*/
 georef_auto/sortie_lot*/
 georef_auto/sortie_*.log
 georef_auto/cache_contours/
+
+# Drôme (AD26) : images et dérivés (GeoTIFF, mosaïque, PDF) non rediffusables sans accord écrit ;
+# seules les poses calculées (CSV) sont versionnées
+georef_auto/sortie_drome/*
+!georef_auto/sortie_drome/lot_26.csv
+georef_auto/sortie_bes/
+
+# Doubs : vignettes, images et journaux de la recherche des TA (les CSV finaux sont à la racine de georef_auto/)
+georef_auto/sortie_ta*
+
+# Extraction du seed Jura (régénérable par harvest_jura.py)
+harvest/seed_jura_sans_insee.tsv
